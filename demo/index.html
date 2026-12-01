@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="地图栈 MAP STACK：一张实时地震地图的五层解剖。互联网地图学课程作业。">
+<meta name="theme-color" content="#07080a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2307080a'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23ffb454' stroke-opacity='.35'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23ffb454'/%3E%3C/svg%3E">
+<title>地图栈 MAP STACK · 一张实时地震地图的五层解剖</title>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.0/dist/maplibre-gl.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- 地图画布 -->
+<div id="map" aria-label="全球地震分布交互地图"></div>
+<div class="vignette" aria-hidden="true"></div>
+
+<!-- 题签 -->
+<header class="brand">
+  <div class="eyebrow">Map Stack · 互联网地图学作业</div>
+  <h1>地图栈</h1>
+  <div class="sub">一张实时地震地图的五层解剖</div>
+  <p class="tag">地震只是标本。这张地图真正画的，是它自己。<em>同一份数据，五种画法。</em></p>
+</header>
+
+<!-- 左下计数 -->
+<div class="readout" aria-live="polite">
+  <div class="n" id="bigCount">0</div>
+  <div class="l">EVENTS / <span id="bigWindow">24H</span></div>
+  <div class="chip" id="chip"><span class="dot"></span><span id="chipText">SNAPSHOT</span></div>
+</div>
+
+<!-- 右侧解剖台 -->
+<aside class="inspector" id="inspector" aria-label="地图解剖台">
+  <header class="ins-head">
+    <div>
+      <div class="kicker">Inspector / 解剖台</div>
+      <div class="ins-title">五层决策</div>
+    </div>
+    <div class="ins-live" id="insLive"><span class="dot"></span><span id="insLiveText">SNAPSHOT</span></div>
+  </header>
+
+  <div class="stack" id="stack">
+
+    <!-- 01 底图 -->
+    <section class="layer" data-layer="basemap">
+      <button class="layer-head" type="button" aria-expanded="false">
+        <span class="num">01</span>
+        <span class="name">底图<span class="en">BASEMAP</span></span>
+        <span class="summary" data-sum="basemap">暗色瓦片 · 墨卡托</span>
+        <span class="chev" aria-hidden="true"></span>
+      </button>
+      <div class="layer-body"><div class="inner"><div class="pad">
+        <p class="hint">底图不是背景，是另一份数据。关掉它，数据仍然成立。</p>
+
+        <div class="bases" role="group" aria-label="底图选择">
+          <button class="base" type="button" data-base="dark" aria-pressed="true">
+            <span class="thumb t-dark"></span><span class="lb">暗色瓦片</span>
+          </button>
+          <button class="base" type="button" data-base="satellite" aria-pressed="false">
+            <span class="thumb t-sat"></span><span class="lb">卫星影像</span>
+          </button>
+          <button class="base" type="button" data-base="none" aria-pressed="false">
+            <span class="thumb t-none"></span><span class="lb">无底图</span>
+          </button>
+        </div>
+
+        <div class="field">
+          <div class="field-lb">投影 <span>Projection</span></div>
+          <div class="seg" role="group" aria-label="投影方式">
+            <button type="button" data-proj="mercator" aria-pressed="true">墨卡托</button>
+            <button type="button" data-proj="globe" aria-pressed="false">地球</button>
+          </div>
+        </div>
+
+        <label class="switch">
+          <input type="checkbox" id="graticule" checked>
+          <span class="track" aria-hidden="true"></span>
+          <span>经纬网</span>
+        </label>
+
+        <p class="fine">墨卡托把经线拉成平行线，越往极地，面积被放得越大。切到“地球”，看同一份数据换一种世界观。</p>
+      </div></div></div>
+    </section>
+
+    <!-- 02 数据 -->
+    <section class="layer" data-layer="data">
+      <button class="layer-head" type="button" aria-expanded="false">
+        <span class="num">02</span>
+        <span class="name">数据<span class="en">DATA</span></span>
+        <span class="summary" data-sum="data">USGS · 过去 24 小时</span>
+        <span class="chev" aria-hidden="true"></span>
+      </button>
+      <div class="layer-body"><div class="inner"><div class="pad">
+        <p class="src-name">USGS Earthquake Hazards Program</p>
+
+        <div class="meta">
+          <b>类型</b><span id="metaSource">实时 GeoJSON Feed</span>
+          <b>生成</b><span id="metaTime">—</span>
+          <b>体积</b><span id="metaBytes">—</span>
+          <b>要素</b><span id="metaCount">—</span>
+        </div>
+
+        <div class="hist" id="hist" aria-hidden="true"></div>
+        <div class="hist-lb" id="histLb" aria-hidden="true"></div>
+
+        <div class="field">
+          <div class="field-lb">时间窗 <span>Window</span></div>
+          <div class="seg" role="group" aria-label="时间窗">
+            <button type="button" data-win="hour">1 时</button>
+            <button type="button" data-win="day" aria-pressed="true">24 时</button>
+            <button type="button" data-win="week">7 天</button>
+            <button type="button" data-win="month">30 天</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-lb">最低震级 <span id="magVal">M 0.0</span></div>
+          <input type="range" id="mag" min="0" max="6" step="0.5" value="0" aria-label="最低震级">
+        </div>
+
+        <div class="row-btns">
+          <button class="btn primary" type="button" id="refresh">拉取实时数据</button>
+          <a class="btn ghost" id="feedLink" href="https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_day.geojson" target="_blank" rel="noopener">原始 Feed ↗</a>
+        </div>
+
+        <blockquote class="quote">
+          地图上的空白，不等于没有地震，而是没有台网。
+          <span>—— 数据源决定了地图的注意力</span>
+        </blockquote>
+      </div></div></div>
+    </section>
+
+    <!-- 03 渲染 -->
+    <section class="layer" data-layer="render">
+      <button class="layer-head" type="button" aria-expanded="false">
+        <span class="num">03</span>
+        <span class="name">渲染<span class="en">RENDER</span></span>
+        <span class="summary" data-sum="render">点 · 139 要素</span>
+        <span class="chev" aria-hidden="true"></span>
+      </button>
+      <div class="layer-body"><div class="inner"><div class="pad">
+        <div class="modes" role="group" aria-label="渲染方式">
+
+          <button class="mode" type="button" data-mode="point" aria-pressed="true">
+            <span class="glyph" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+                <circle cx="7" cy="7" r="2" fill="currentColor"/>
+                <circle cx="15" cy="6" r="1.4" fill="currentColor" opacity=".75"/>
+                <circle cx="11" cy="15" r="2.6" fill="currentColor"/>
+                <circle cx="17" cy="16" r="1" fill="currentColor" opacity=".55"/>
+              </svg>
+            </span>
+            <span><span class="t">点 · 最忠实，也最拥挤</span><span class="d">看“在哪里”。每个个体都在场。</span></span>
+          </button>
+
+          <button class="mode" type="button" data-mode="heat" aria-pressed="false">
+            <span class="glyph" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+                <circle cx="11" cy="11" r="9" fill="currentColor" opacity=".1"/>
+                <circle cx="11" cy="11" r="6" fill="currentColor" opacity=".24"/>
+                <circle cx="11" cy="11" r="3" fill="currentColor" opacity=".7"/>
+              </svg>
+            </span>
+            <span><span class="t">热力 · 把密度变成连续场</span><span class="d">看“哪里多”。代价是个体与边界消失。</span></span>
+          </button>
+
+          <button class="mode" type="button" data-mode="cluster" aria-pressed="false">
+            <span class="glyph" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+                <circle cx="11" cy="11" r="8.2" stroke="currentColor" stroke-opacity=".55"/>
+                <circle cx="11" cy="11" r="2.2" fill="currentColor"/>
+                <circle cx="11" cy="3" r="1.2" fill="currentColor" opacity=".65"/>
+                <circle cx="11" cy="19" r="1.2" fill="currentColor" opacity=".65"/>
+                <circle cx="3" cy="11" r="1.2" fill="currentColor" opacity=".65"/>
+                <circle cx="19" cy="11" r="1.2" fill="currentColor" opacity=".65"/>
+              </svg>
+            </span>
+            <span><span class="t">聚合 · 用数字换空间</span><span class="d">低缩放级别友好，位置精度被折叠。</span></span>
+          </button>
+
+          <button class="mode" type="button" data-mode="grid" aria-pressed="false">
+            <span class="glyph" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+                <rect x="3" y="3" width="4.6" height="4.6" fill="currentColor" opacity=".35"/>
+                <rect x="8.7" y="3" width="4.6" height="4.6" fill="currentColor" opacity=".8"/>
+                <rect x="14.4" y="3" width="4.6" height="4.6" fill="currentColor" opacity=".2"/>
+                <rect x="3" y="8.7" width="4.6" height="4.6" fill="currentColor" opacity=".55"/>
+                <rect x="8.7" y="8.7" width="4.6" height="4.6" fill="currentColor" opacity="1"/>
+                <rect x="14.4" y="8.7" width="4.6" height="4.6" fill="currentColor" opacity=".4"/>
+                <rect x="3" y="14.4" width="4.6" height="4.6" fill="currentColor" opacity=".18"/>
+                <rect x="8.7" y="14.4" width="4.6" height="4.6" fill="currentColor" opacity=".5"/>
+                <rect x="14.4" y="14.4" width="4.6" height="4.6" fill="currentColor" opacity=".25"/>
+              </svg>
+            </span>
+            <span><span class="t">网格 · 把点装进格子</span><span class="d">适合统计比较；格子大小决定结论。</span></span>
+          </button>
+
+          <button class="mode" type="button" data-mode="column" aria-pressed="false">
+            <span class="glyph" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+                <rect x="3" y="13" width="4" height="6" fill="currentColor" opacity=".45"/>
+                <rect x="9" y="8" width="4" height="11" fill="currentColor" opacity=".75"/>
+                <rect x="15" y="3.5" width="4" height="15.5" fill="currentColor"/>
+              </svg>
+            </span>
+            <span><span class="t">3D · 用高度编码震级</span><span class="d">好看，但高度会被视角与投影扭曲。</span></span>
+          </button>
+
+        </div>
+
+        <div class="legend" id="legend"></div>
+        <p class="fine" id="modeNote">点最接近原始数据。先在这里建立对分布的第一印象。</p>
+      </div></div></div>
+    </section>
+
+    <!-- 04 交互 -->
+    <section class="layer" data-layer="motion">
+      <button class="layer-head" type="button" aria-expanded="false">
+        <span class="num">04</span>
+        <span class="name">交互<span class="en">MOTION</span></span>
+        <span class="summary" data-sum="motion">时间 · 视图</span>
+        <span class="chev" aria-hidden="true"></span>
+      </button>
+      <div class="layer-body"><div class="inner"><div class="pad">
+        <p class="hint">时间轴把“过去 24 小时”变成可以倒带的现场。</p>
+
+        <div class="time-box">
+          <div class="time-top">
+            <span id="timeLabel">过去 24 小时</span>
+            <span id="timeNow">—</span>
+          </div>
+          <input type="range" id="time" min="0" max="1000" value="1000" aria-label="时间轴">
+          <div class="time-btns">
+            <button class="btn" type="button" id="play">▶ 播放</button>
+            <button class="btn ghost" type="button" id="resetView">重置视图</button>
+          </div>
+        </div>
+
+        <p class="fine" id="playNote">在“点 / 热力 / 3D”下，时间轴按时间累积显示。聚合与网格会抹掉时间细节，因此不提供播放。</p>
+      </div></div></div>
+    </section>
+
+    <!-- 05 手记 -->
+    <section class="layer layer-notes">
+      <button class="layer-head" type="button" id="openNotes" aria-haspopup="dialog">
+        <span class="num">05</span>
+        <span class="name">手记<span class="en">NOTES</span></span>
+        <span class="summary">选型 · 反思 · 构建记录</span>
+        <span class="chev" aria-hidden="true"></span>
+      </button>
+    </section>
+
+  </div>
+</aside>
+
+<!-- 底部状态 -->
+<footer class="status" aria-label="地图状态">
+  <span id="stSource">USGS · SNAPSHOT</span>
+  <span class="sep">/</span>
+  <span id="stBuild">BUILD —</span>
+  <span class="sep">/</span>
+  <span id="stZoom">Z 1.80</span>
+  <span class="sep">/</span>
+  <span id="stCenter">190.0°E 30.0°N</span>
+  <span class="right">
+    <span>底图 © Esri · HERE · OpenStreetMap</span>
+    <span>数据 USGS</span>
+  </span>
+</footer>
+
+<div class="hintbar" id="hintbar">拖动 · 滚轮缩放 · 点击圆点</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- ============================================================
+     手记：这一页同时是作品的“过程证据”
+     ============================================================ -->
+<section class="notes" id="notes" role="dialog" aria-modal="true" aria-labelledby="notesTitle" aria-hidden="true">
+  <button class="notes-close" type="button" id="closeNotes" aria-label="关闭手记">✕</button>
+
+  <article>
+    <div class="notes-kicker">Notes / 手记 · 互联网地图学</div>
+    <h1 id="notesTitle">一张会自我解释的地图</h1>
+    <p class="notes-deck">
+      这不是一张地震地图。它是一台可以把互联网地图拆开的机器：同一份数据，五种画法；同一张地图，三层底图；同一次缩放，两种投影。每一次切换，都在回答同一个问题——地图是怎样被做出来的。
+    </p>
+    <div class="notes-meta">课程作业 / 2026 · MapLibre GL JS · USGS GeoJSON Feed</div>
+
+    <h2><span class="n">01</span>为什么做“会自我解释的地图”</h2>
+    <p class="lead">
+      互联网地图最容易被误认成“世界的照片”。其实它是层层选择的结果：底图选什么、数据从哪里来、用什么几何表达、在哪个缩放级别聚合、投影如何变形。
+    </p>
+    <p>
+      选择被藏起来，地图就像客观事实；选择被摊开，地图才变回一种表达。所以我没有做一张“好看的成品图”，而是做了一个可操作的解剖台。地震只是标本，主题是地图自己。
+    </p>
+    <p>
+      还有一个很小的决定：默认视角把太平洋放在画面中间。因为这份数据的主角是环太平洋地震带；把地图中心放在哪里，本身就是一种编辑选择。
+    </p>
+
+    <h2><span class="n">02</span>五层解剖</h2>
+    <ul>
+      <li><b>底图</b>｜不是背景，是另一份数据。在线时用栅格瓦片；关掉底图，只剩经纬网，数据仍然成立。</li>
+      <li><b>数据</b>｜USGS 的 GeoJSON Feed 背后是“台网—自动解算—人工复核”的生产线。前端只是最后 1%。</li>
+      <li><b>渲染</b>｜点、热力、聚合、网格、3D 是五种修辞，不是五种美化。每一种都在决定“什么被看见”。</li>
+      <li><b>交互</b>｜时间轴把“过去 24 小时”变成可以倒带的现场；点击让个体从密度里被捞出来。</li>
+      <li><b>分发</b>｜纯静态页面，库走 CDN，没有后端。“互联网地图”的互联网，一半是数据链路，一半是分发方式。</li>
+    </ul>
+
+    <h2><span class="n">03</span>选型：我比较了什么</h2>
+    <p>选型不是“哪个最好”，而是“哪个代价我愿意付”。下面三张表是这次作业真正的草稿。</p>
+
+    <h3>地图库</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>方案</th><th>渲染</th><th>适合</th><th>代价</th></tr></thead>
+        <tbody>
+          <tr><td>Leaflet</td><td>DOM / Canvas</td><td>快速原型、栅格瓦片、小数据</td><td>大数据与 3D 吃力</td></tr>
+          <tr><td class="mark">MapLibre GL JS ✓</td><td>WebGL</td><td>矢量样式、3D、地球投影、大数据</td><td>学习曲线陡、包体大</td></tr>
+          <tr><td>deck.gl</td><td>WebGL</td><td>十万级点、GPU 聚合、流场</td><td>与底图集成成本高</td></tr>
+          <tr><td>高德 / 百度 JS</td><td>私有渲染</td><td>国内底图、POI、路径规划</td><td>坐标系、授权、黑盒</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      最后选 MapLibre：WebGL + 矢量样式 + 3D + 地球投影，能在一张页面上把“渲染方式”和“投影”都变成可操作的变量。代价是 API 复杂、包体大；这正好也是这层要讲的内容。
+    </p>
+
+    <h3>底图</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>形式</th><th>本质</th><th>优点</th><th>代价</th></tr></thead>
+        <tbody>
+          <tr><td>栅格瓦片</td><td>一张张切好的图片</td><td>兼容最好、便宜</td><td>样式固定、体积大、不可换肤</td></tr>
+          <tr><td>矢量瓦片</td><td>PBF 几何 + 样式表</td><td>换肤、清晰、按需渲染</td><td>需要 glyphs / sprite，链路复杂</td></tr>
+          <tr><td>GeoJSON 直出</td><td>原始矢量</td><td>透明、可改、可离线</td><td>数据一大就卡</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>数据源</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>来源</th><th>优点</th><th>代价</th></tr></thead>
+        <tbody>
+          <tr><td>USGS Feed</td><td>实时、免费、支持 CORS</td><td>只有地震，台网分布不均</td></tr>
+          <tr><td>OSM / Overpass</td><td>众包、覆盖广、可查询</td><td>国内稀疏、查询慢、需清洗</td></tr>
+          <tr><td>商业 API</td><td>POI 全、国内准</td><td>Key、配额、授权、GCJ-02 偏移</td></tr>
+          <tr><td>自采集 / 模拟</td><td>可控、可讲隐私</td><td>真实性弱</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2><span class="n">04</span>三个发现</h2>
+    <h3>1 / 墨卡托的谎言</h3>
+    <p>
+      墨卡托把经线拉成平行线，越往极地面积被放得越大。切到“地球”视图，同一份数据的关系立刻变了。投影不是技术细节，是世界观。
+    </p>
+    <h3>2 / 空白的谎言</h3>
+    <p>
+      这份 24 小时数据里，美国西部密密麻麻，海洋和大片陆地几乎空白。不是那里没有地震，是那里没有台网。数据源决定了地图的“注意力”，而地图的留白会被误读成“没有”。
+    </p>
+    <h3>3 / 聚合的代价</h3>
+    <p>
+      聚合到网格后，好看、好统计，但一次 M5 和十次 M2 可能落在同一个色块里。聚合越强，个体越沉默；每一张聚合图都在替读者做一次取舍。
+    </p>
+
+    <h2><span class="n">05</span>构建过程：vibe mapping 记录</h2>
+    <p>这套东西不是一次写出来的，是四轮“说—看—改”压出来的。</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>轮次</th><th>我让 AI 做什么</th><th>结果</th><th>我改了什么</th></tr></thead>
+        <tbody>
+          <tr><td>1 骨架</td><td>“起一张暗色底图，把 USGS 实时地震画成点。”</td><td>能跑，但只是教程</td><td>决定不做成品图，做实验台</td></tr>
+          <tr><td>2 变量</td><td>“同一份数据做五种渲染，每种旁边写一句它的代价。”</td><td>作品的骨架出现</td><td>把“美化”改成“比较”</td></tr>
+          <tr><td>3 失败</td><td>“CDN 挂了、瓦片没了、USGS 连不上，页面怎样仍然成立？”</td><td>离线快照、无底图模式、错误提示</td><td>把失败状态当设计对象</td></tr>
+          <tr><td>4 删</td><td>“删掉一半功能，只留下能讲清楚的部分。”</td><td>去掉了航班层、搜索框、花哨动画</td><td>留下五层，每层都能被演示</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <blockquote>
+      “不要给我一张成品地图。给我一个实验台：底图、投影、渲染方式都能切换，每个选项旁边写一句它的代价。”
+    </blockquote>
+
+    <p>
+      这也是我对 vibe mapping 的理解：AI 负责把想法快速变成可看的版本，人负责判断哪一个版本值得留下。提示词不是命令，是编辑意图。
+    </p>
+
+    <h2><span class="n">06</span>边界与下一步</h2>
+    <ul>
+      <li><b>数据</b>｜目前只有 USGS 一个源。下一步接 OSM 与 Open-Meteo，做“点 vs 场”的叠加。</li>
+      <li><b>性能</b>｜30 天数据可以切 PMTiles，演示矢量瓦片与按需加载，而不是一次性 GeoJSON。</li>
+      <li><b>批判</b>｜加一个“误导模式”：同一份数据用不同色阶与分类，展示地图如何制造结论。</li>
+      <li><b>可及性</b>｜移动端手势、键盘操作、色盲友好配色还没有做透。</li>
+    </ul>
+
+    <div class="notes-footer">
+      数据：USGS Earthquake Hazards Program · 底图：© Esri · HERE · © OpenStreetMap contributors<br>
+      渲染：MapLibre GL JS · 页面：原生 HTML / CSS / JavaScript，无构建步骤 · 课程作业，非商业用途
+    </div>
+  </article>
+</section>
+
+<noscript>
+  <div class="fatal"><h2>需要 JavaScript</h2><p>这张地图是客户端渲染的，请开启 JavaScript 后刷新。</p></div>
+</noscript>
+
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.0/dist/maplibre-gl.js"></script>
+<script src="data/snapshot.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>互联网地图学（2026）· 中国科学院大学</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --primary: #1b4965;
+      --accent: #0f766e;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Inter', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      background:
+        linear-gradient(to right, rgba(27, 73, 101, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(27, 73, 101, 0.04) 1px, transparent 1px),
+        var(--bg);
+      background-size: 32px 32px;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 20px;
+    }
+    .wrap { max-width: 920px; width: 100%; }
+    .kicker {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      color: var(--accent);
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 34px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .sub {
+      margin: 0 0 28px;
+      font-size: 15px;
+      color: var(--muted);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px;
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+    }
+    .tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #e6f2f5;
+      color: var(--primary);
+      margin-bottom: 12px;
+      width: fit-content;
+    }
+    .tag.teal { background: #e6f7f5; color: var(--accent); }
+    .tag.amber { background: #fef3c7; color: #92400e; }
+    .card h2 { margin: 0 0 8px; font-size: 18px; font-weight: 700; }
+    .card p { margin: 0 0 18px; font-size: 13px; line-height: 1.6; color: var(--muted); }
+    .cta { font-size: 13px; font-weight: 600; color: var(--primary); }
+    .foot {
+      margin-top: 28px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .foot code {
+      background: #eef2f6;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="kicker">UCAS · MODERN CARTOGRAPHY 2026 · OFFLINE LAUNCHER</div>
+    <h1>互联网地图学（2026）</h1>
+    <p class="sub">中国科学院大学《现代地图学》课程模块 · 王江浩（中国科学院地理科学与资源研究所）</p>
+
+    <section class="grid">
+      <a class="card" href="./lecture1/">
+        <div>
+          <span class="tag">第 1 次课 · 100 页</span>
+          <h2>原理、技术演进与 AI 前沿</h2>
+          <p>空间基准、投影变形、云原生 GeoParquet/PMTiles、矢量瓦片 GPU 渲染、2024–2026 大数据与 AI 地图案例，内置 12 个交互实验。</p>
+        </div>
+        <div class="cta">进入第 1 次课课件 →</div>
+      </a>
+
+      <a class="card" href="./lecture2/">
+        <div>
+          <span class="tag teal">第 2 次课 · 45 页</span>
+          <h2>Vibe Mapping 实战与作业</h2>
+          <p>AI 制图工作流、工具阶梯与国内外技术栈选型、版图红线与反幻觉 10 项自查清单、2026 个人原创作业与评审 Rubric。</p>
+        </div>
+        <div class="cta">进入第 2 次课课件 →</div>
+      </a>
+
+      <a class="card" href="./demo/">
+        <div>
+          <span class="tag amber">课堂真机示范 · MAP STACK</span>
+          <h2>地图栈：实时地震五层解剖</h2>
+          <p>同一份 USGS 地震数据，五种画法（点/热力/聚合/网格/3D）、三层底图、墨卡托/地球双投影与四轮 Vibe Mapping 实践手记。</p>
+        </div>
+        <div class="cta">打开实时地图解剖台 →</div>
+      </a>
+    </section>
+
+    <footer class="foot">
+      <span>提示：进入 Slidev 课件后按 <code>P</code> 可切入演讲者视图，按 <code>O</code> 查看全页概览，按 <code>F</code> 全屏放映。</span>
+      <span>支持 GitHub Pages 直接托管与本地离线播放</span>
+    </footer>
+  </main>
+</body>
+</html>
